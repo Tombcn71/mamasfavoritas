@@ -1,0 +1,23 @@
+export const categoryKeys = [
+  "entrantes",
+  "ensaladas",
+  "sopas",
+  "pastas",
+  "arroces",
+  "carnes",
+  "pescados",
+  "verduras",
+  "principal",
+  "postre",
+  "dulces",
+  "panes",
+  "navidad",
+  "cumpleanos",
+  "fiestas",
+  "desayunos",
+  "bebidas",
+  "salsas",
+  "conservas",
+  "otros",
+] as const;
+export type CategoryKey = (typeof categoryKeys)[number];

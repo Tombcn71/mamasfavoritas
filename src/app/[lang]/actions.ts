@@ -1,0 +1,68 @@
+"use server";
+
+import { del } from "@vercel/blob";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { insertRecipe, removeRecipe, type NewRecipe } from "@/lib/db";
+import { readPages } from "@/lib/reader";
+import { createSession, destroySession, isAuthed, passwordMatches } from "@/lib/session";
+import { isLocale } from "@/lib/dictionaries";
+
+export async function login(lang: string, _prev: { error: boolean }, formData: FormData) {
+  if (!isLocale(lang)) redirect("/es");
+  if (!passwordMatches(String(formData.get("password") ?? ""))) return { error: true };
+  await createSession();
+  redirect(`/${lang}/recipes`);
+}
+
+export async function logout(lang: string) {
+  await destroySession();
+  redirect(`/${lang}`);
+}
+
+const isOurBlob = (u: string) => /^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\//.test(u);
+
+/**
+ * Reads one batch of pages. Recipes found are saved, except the last one, which is
+ * returned as `carry` because it may continue on the first pages of the next batch.
+ * The final batch (isLast) saves everything.
+ */
+export async function readBatch(
+  lang: string,
+  urls: string[],
+  carry: NewRecipe | null,
+  isLast: boolean,
+): Promise<{ saved: number; carry: NewRecipe | null; error?: boolean }> {
+  if (!(await isAuthed())) throw new Error("Unauthorized");
+  if (urls.length === 0 || urls.length > 12 || !urls.every(isOurBlob)) throw new Error("Invalid pages");
+
+  try {
+    const { recipes, continuesCarry } = await readPages(urls, carry);
+    let saved = 0;
+    const toSave: NewRecipe[] = [];
+
+    if (carry && !continuesCarry) toSave.push(carry);
+    toSave.push(...recipes);
+
+    let nextCarry: NewRecipe | null = null;
+    if (!isLast && toSave.length > 0) nextCarry = toSave.pop()!;
+
+    for (const r of toSave) {
+      await insertRecipe(r);
+      saved++;
+    }
+    revalidatePath(`/${lang}/recipes`);
+    return { saved, carry: nextCarry };
+  } catch (e) {
+    console.error(e);
+    return { saved: 0, carry, error: true };
+  }
+}
+
+export async function deleteRecipe(lang: string, id: number) {
+  if (!(await isAuthed())) throw new Error("Unauthorized");
+  const urls = await removeRecipe(id);
+  if (urls.length) await del(urls);
+  revalidatePath(`/${lang}/recipes`);
+  redirect(`/${lang}/recipes`);
+}

@@ -1,0 +1,75 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { ChefHat, LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { categoryKeys } from "@/lib/categories";
+import { listRecipes } from "@/lib/db";
+import { getDictionary, isLocale } from "@/lib/dictionaries";
+import { isAuthed } from "@/lib/session";
+import { logout } from "../actions";
+import { PageUploader } from "./page-uploader";
+
+export const maxDuration = 300;
+
+export default async function RecipesPage({ params }: PageProps<"/[lang]/recipes">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  if (!(await isAuthed())) redirect(`/${lang}/login`);
+
+  const t = getDictionary(lang);
+  const recipes = await listRecipes();
+
+  return (
+    <>
+      <header className="border-b border-border bg-background/85">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+          <Link href={`/${lang}`} className="flex items-center gap-2 font-serif text-lg font-semibold">
+            <span className="flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
+              <ChefHat className="size-4" />
+            </span>
+            {t.footer.rights}
+          </Link>
+          <form action={logout.bind(null, lang)}>
+            <Button variant="ghost" size="sm" type="submit">
+              <LogOut /> {t.app.logout}
+            </Button>
+          </form>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-12 px-5 py-10">
+        <h1 className="font-serif text-4xl font-semibold">{t.app.title}</h1>
+
+        <PageUploader lang={lang} t={t} />
+
+        {recipes.length === 0 && <p className="text-lg text-muted-foreground">{t.app.empty}</p>}
+
+        {categoryKeys.map((key) => {
+          const items = recipes.filter((r) => r.category === key);
+          if (items.length === 0) return null;
+          return (
+            <section key={key}>
+              <h2 className="font-serif text-2xl font-semibold">{t.app.categories[key]}</h2>
+              <ul className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+                {items.map((r) => (
+                  <li key={r.id}>
+                    <Link
+                      href={`/${lang}/recipes/${r.id}`}
+                      className="block overflow-hidden rounded-2xl border border-border bg-card transition-shadow hover:shadow-md"
+                    >
+                      {r.image_urls[0] && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={r.image_urls[0]} alt="" className="aspect-[4/3] w-full object-cover" />
+                      )}
+                      <p className="p-3 font-serif font-medium">{r.title}</p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </main>
+    </>
+  );
+}
