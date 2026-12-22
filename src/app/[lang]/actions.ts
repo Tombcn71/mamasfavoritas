@@ -3,7 +3,7 @@
 import { del } from "@vercel/blob";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { addShopping, clearShoppingDone, getRecipe, insertRecipe, setShoppingDone, removeRecipe, updateRecipe, type NewRecipe } from "@/lib/db";
+import { addShopping, clearShoppingDone, getRecipe, insertRecipe, publishAllDrafts, setPublished, setShoppingDone, removeRecipe, updateRecipe, type NewRecipe } from "@/lib/db";
 import { readPages } from "@/lib/reader";
 import { createSession, destroySession, isAuthed, passwordMatches } from "@/lib/session";
 import { isLocale } from "@/lib/dictionaries";
@@ -122,4 +122,17 @@ export async function clearShopping(lang: string) {
   if (!(await isAuthed())) throw new Error("Unauthorized");
   await clearShoppingDone();
   revalidatePath(`/${lang}/shopping`);
+}
+
+export async function publishAll(lang: string) {
+  if (!(await isAuthed())) throw new Error("Unauthorized");
+  await publishAllDrafts();
+  revalidatePath(`/${lang}/recipes`);
+}
+
+export async function togglePublished(lang: string, id: number, published: boolean) {
+  if (!(await isAuthed())) throw new Error("Unauthorized");
+  await setPublished(id, published);
+  revalidatePath(`/${lang}/recipes`);
+  revalidatePath(`/${lang}/recipes/${id}`);
 }

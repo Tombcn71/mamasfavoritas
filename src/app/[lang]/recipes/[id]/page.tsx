@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { getRecipe } from "@/lib/db";
 import { getDictionary, isLocale } from "@/lib/dictionaries";
 import { isAuthed } from "@/lib/session";
-import { addToShopping, deleteRecipe } from "../../actions";
+import { addToShopping, deleteRecipe, togglePublished } from "../../actions";
 import { ExtendRecipe } from "./extend-recipe";
 
 export default async function RecipePage({ params }: PageProps<"/[lang]/recipes/[id]">) {
@@ -26,7 +26,12 @@ export default async function RecipePage({ params }: PageProps<"/[lang]/recipes/
       </Link>
 
       <article className="mt-6">
-        <Badge variant="secondary">{t.app.categories[recipe.category]}</Badge>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="secondary">{t.app.categories[recipe.category]}</Badge>
+          <Badge variant={recipe.published ? "default" : "outline"}>
+            {recipe.published ? t.app.publishedLabel : t.app.draft}
+          </Badge>
+        </div>
         <h1 className="mt-3 font-serif text-4xl font-semibold text-balance">{recipe.title}</h1>
 
         {recipe.incomplete && (
@@ -97,7 +102,13 @@ export default async function RecipePage({ params }: PageProps<"/[lang]/recipes/
           </section>
         )}
 
-        <section className="mt-10">
+        <form action={togglePublished.bind(null, lang, recipe.id, !recipe.published)} className="mt-10">
+          <Button type="submit" size="lg" variant={recipe.published ? "outline" : "default"} className="h-14 px-8 text-lg">
+            {recipe.published ? t.app.unpublish : t.app.publish}
+          </Button>
+        </form>
+
+        <section className="mt-6">
           <ExtendRecipe lang={lang} id={recipe.id} t={t} />
         </section>
 

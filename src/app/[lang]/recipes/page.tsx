@@ -5,8 +5,11 @@ import { Button } from "@/components/ui/button";
 import { categoryKeys } from "@/lib/categories";
 import { listRecipes } from "@/lib/db";
 import { getDictionary, isLocale } from "@/lib/dictionaries";
+import { headers } from "next/headers";
+import { familyToken } from "@/lib/family";
 import { isAuthed } from "@/lib/session";
-import { logout } from "../actions";
+import { logout, publishAll } from "../actions";
+import { ShareFamily } from "./share-family";
 import { PageUploader } from "./page-uploader";
 
 export const maxDuration = 300;
@@ -17,7 +20,11 @@ export default async function RecipesPage({ params }: PageProps<"/[lang]/recipes
   if (!(await isAuthed())) redirect(`/${lang}/login`);
 
   const t = getDictionary(lang);
-  const recipes = await listRecipes();
+  const all = await listRecipes();
+  const drafts = all.filter((r) => !r.published);
+  const recipes = all.filter((r) => r.published);
+  const host = (await headers()).get("host");
+  const shareUrl = `https://${host}/${lang}/familia/${familyToken()}`;
 
   return (
     <>
@@ -49,7 +56,40 @@ export default async function RecipesPage({ params }: PageProps<"/[lang]/recipes
 
         <PageUploader lang={lang} t={t} />
 
-        {recipes.length === 0 && <p className="text-lg text-muted-foreground">{t.app.empty}</p>}
+        {drafts.length > 0 && (
+          <section className="rounded-2xl border-2 border-primary/40 bg-accent/60 p-6">
+            <h2 className="font-serif text-2xl font-semibold">{t.app.drafts} ({drafts.length})</h2>
+            <p className="mt-1 text-muted-foreground">{t.app.draftsHint}</p>
+            <ul className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+              {drafts.map((r) => (
+                <li key={r.id}>
+                  <Link
+                    href={`/${lang}/recipes/${r.id}`}
+                    className="block overflow-hidden rounded-2xl border border-border bg-card"
+                  >
+                    {r.image_urls[0] && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={r.image_urls[0]} alt="" className="aspect-[4/3] w-full object-cover" />
+                    )}
+                    <div className="p-3">
+                      <p className="font-serif font-medium">{r.title}</p>
+                      {r.incomplete && (
+                        <span className="mt-1 inline-block rounded-full bg-accent px-2 py-0.5 text-xs text-primary">
+                          {t.app.incomplete}
+                        </span>
+                      )}
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <form action={publishAll.bind(null, lang)} className="mt-6">
+              <Button type="submit" size="lg" className="h-14 px-8 text-lg">{t.app.publishAll}</Button>
+            </form>
+          </section>
+        )}
+
+        {all.length === 0 && <p className="text-lg text-muted-foreground">{t.app.empty}</p>}
 
         {categoryKeys.map((key) => {
           const items = recipes.filter((r) => r.category === key);
@@ -83,6 +123,7 @@ export default async function RecipesPage({ params }: PageProps<"/[lang]/recipes
             </section>
           );
         })}
+        {recipes.length > 0 && <ShareFamily url={shareUrl} t={t} />}
       </main>
     </>
   );

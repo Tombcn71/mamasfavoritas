@@ -34,6 +34,8 @@ type Dictionary = {
     uploadingPage: string; reading: string; done: string; empty: string; delete: string; error: string; upload: string;
     incomplete: string; incompleteHint: string; addPage: string; addedOk: string; addedNew: string;
     shopping: string; addToList: string; shoppingEmpty: string; clearDone: string; fromRecipe: string;
+    drafts: string; draftsHint: string; publish: string; publishAll: string; unpublish: string; draft: string; publishedLabel: string;
+    share: string; shareMsg: string; whatsapp: string; copy: string; copied: string; shareHint: string; familyTitle: string; familyEmpty: string;
     back: string; ingredients: string; steps: string; notes: string; original: string;
     categories: Record<string, string>;
   };
@@ -144,6 +146,21 @@ const es: Dictionary = {
     shoppingEmpty: "La lista está vacía. Abre una receta y añade sus ingredientes.",
     clearDone: "Quitar lo comprado",
     fromRecipe: "para",
+    drafts: "Por publicar",
+    draftsHint: "Revisa tus recetas y pulsa «Publicar» para que la familia las vea.",
+    publish: "Publicar",
+    publishAll: "Publicar todas",
+    unpublish: "Quitar de la familia",
+    draft: "Borrador",
+    publishedLabel: "Publicada",
+    share: "Compartir con la familia",
+    shareMsg: "Mira nuestro recetario de familia:",
+    whatsapp: "Enviar por WhatsApp",
+    copy: "Copiar enlace",
+    copied: "¡Enlace copiado!",
+    shareHint: "Quien tenga este enlace puede ver las recetas publicadas.",
+    familyTitle: "El recetario de la familia",
+    familyEmpty: "Todavía no hay recetas publicadas.",
     back: "Volver",
     ingredients: "Ingredientes",
     steps: "Preparación",
@@ -287,6 +304,21 @@ const en: Dictionary = {
     shoppingEmpty: "The list is empty. Open a recipe and add its ingredients.",
     clearDone: "Remove bought items",
     fromRecipe: "for",
+    drafts: "To publish",
+    draftsHint: "Check your recipes and tap “Publish” so the family can see them.",
+    publish: "Publish",
+    publishAll: "Publish all",
+    unpublish: "Remove from family",
+    draft: "Draft",
+    publishedLabel: "Published",
+    share: "Share with the family",
+    shareMsg: "Have a look at our family cookbook:",
+    whatsapp: "Send via WhatsApp",
+    copy: "Copy link",
+    copied: "Link copied!",
+    shareHint: "Anyone with this link can see the published recipes.",
+    familyTitle: "The family cookbook",
+    familyEmpty: "No recipes published yet.",
     back: "Back",
     ingredients: "Ingredients",
     steps: "Method",

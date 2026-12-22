@@ -10,10 +10,11 @@ export type Recipe = {
   notes: string;
   image_urls: string[];
   incomplete: boolean;
+  published: boolean;
   created_at: string;
 };
 
-export type NewRecipe = Omit<Recipe, "id" | "created_at">;
+export type NewRecipe = Omit<Recipe, "id" | "created_at" | "published">;
 
 function db() {
   return neon(process.env.DATABASE_URL!);
@@ -29,21 +30,23 @@ async function ensureSchema() {
     notes TEXT NOT NULL DEFAULT '',
     image_urls JSONB NOT NULL DEFAULT '[]',
     incomplete BOOLEAN NOT NULL DEFAULT false,
+    published BOOLEAN NOT NULL DEFAULT false,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`;
   await db()`ALTER TABLE recipes ADD COLUMN IF NOT EXISTS incomplete BOOLEAN NOT NULL DEFAULT false`;
+  await db()`ALTER TABLE recipes ADD COLUMN IF NOT EXISTS published BOOLEAN NOT NULL DEFAULT false`;
 }
 
 export async function listRecipes(): Promise<Recipe[]> {
   await ensureSchema();
-  const rows = await db()`SELECT id, title, category, ingredients, steps, notes, image_urls, incomplete, created_at::text
+  const rows = await db()`SELECT id, title, category, ingredients, steps, notes, image_urls, incomplete, published, created_at::text
     FROM recipes ORDER BY created_at DESC`;
   return rows as Recipe[];
 }
 
 export async function getRecipe(id: number): Promise<Recipe | null> {
   await ensureSchema();
-  const rows = await db()`SELECT id, title, category, ingredients, steps, notes, image_urls, incomplete, created_at::text
+  const rows = await db()`SELECT id, title, category, ingredients, steps, notes, image_urls, incomplete, published, created_at::text
     FROM recipes WHERE id = ${id}`;
   return (rows[0] as Recipe | undefined) ?? null;
 }
@@ -60,6 +63,14 @@ export async function updateRecipe(id: number, r: NewRecipe) {
     ingredients = ${JSON.stringify(r.ingredients)}::jsonb, steps = ${JSON.stringify(r.steps)}::jsonb,
     notes = ${r.notes}, image_urls = ${JSON.stringify(r.image_urls)}::jsonb, incomplete = ${r.incomplete}
     WHERE id = ${id}`;
+}
+
+export async function setPublished(id: number, published: boolean) {
+  await db()`UPDATE recipes SET published = ${published} WHERE id = ${id}`;
+}
+
+export async function publishAllDrafts() {
+  await db()`UPDATE recipes SET published = true WHERE published = false`;
 }
 
 export async function removeRecipe(id: number): Promise<string[]> {
