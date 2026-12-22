@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
-import { ImagePlus, X } from "lucide-react";
+import { Camera, ImagePlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { T } from "@/components/landing/types";
 import type { NewRecipe } from "@/lib/db";
@@ -32,6 +32,7 @@ async function shrink(file: File): Promise<File> {
 export function PageUploader({ lang, t }: { lang: string; t: T }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
   const [pages, setPages] = useState<Page[]>([]);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -94,9 +95,15 @@ export function PageUploader({ lang, t }: { lang: string; t: T }) {
       <p className="text-muted-foreground">{t.app.addText}</p>
 
       <input ref={inputRef} type="file" accept="image/*" multiple className="hidden" onChange={onPick} />
-      <Button type="button" size="lg" variant="secondary" disabled={busy} onClick={() => inputRef.current?.click()}>
-        <ImagePlus /> {t.app.pick}
-      </Button>
+      <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPick} />
+      <div className="flex flex-wrap gap-3">
+        <Button type="button" size="lg" disabled={busy} onClick={() => cameraRef.current?.click()}>
+          <Camera /> {pages.length > 0 ? t.app.nextPage : t.app.camera}
+        </Button>
+        <Button type="button" size="lg" variant="outline" disabled={busy} onClick={() => inputRef.current?.click()}>
+          <ImagePlus /> {t.app.pick}
+        </Button>
+      </div>
 
       {pages.length > 0 && (
         <>

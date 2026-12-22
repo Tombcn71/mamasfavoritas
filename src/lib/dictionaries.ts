@@ -30,7 +30,7 @@ type Dictionary = {
   why: { eyebrow: string; title: string; paragraphs: string[]; quote: string };
   app: {
     loginTitle: string; loginText: string; password: string; enter: string; wrong: string; logout: string;
-    title: string; addTitle: string; addText: string; pick: string; readSave: string; working: string;
+    title: string; addTitle: string; addText: string; camera: string; nextPage: string; pick: string; readSave: string; working: string;
     uploadingPage: string; reading: string; done: string; empty: string; delete: string; error: string; upload: string;
     back: string; ingredients: string; steps: string; notes: string; original: string;
     categories: Record<string, string>;
@@ -119,8 +119,10 @@ const es: Dictionary = {
     logout: "Salir",
     title: "Nuestro recetario",
     addTitle: "Añadir recetas",
-    addText: "Haz fotos de todas las páginas de tu recetario, en orden, y elígelas aquí. Leemos todo junto y lo ordenamos en recetas.",
-    pick: "Elegir fotos",
+    addText: "Haz una foto de cada página de tu recetario, en orden. Cuando termines, pulsa «Leer y guardar» y lo ordenamos en recetas.",
+    camera: "Hacer una foto",
+    nextPage: "Hacer otra foto",
+    pick: "Elegir de la galería",
     readSave: "Leer y guardar",
     working: "Trabajando…",
     uploadingPage: "Subiendo foto",
@@ -250,8 +252,10 @@ const en: Dictionary = {
     logout: "Log out",
     title: "Our cookbook",
     addTitle: "Add recipes",
-    addText: "Take photos of every page of the recipe book, in order, and choose them here. We read everything together and sort it into recipes.",
-    pick: "Choose photos",
+    addText: "Take a photo of every page of the recipe book, in order. When you're done, tap “Read and save” and we sort it into recipes.",
+    camera: "Take a photo",
+    nextPage: "Take another photo",
+    pick: "Choose from gallery",
     readSave: "Read and save",
     working: "Working…",
     uploadingPage: "Uploading photo",
