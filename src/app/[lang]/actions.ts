@@ -3,7 +3,7 @@
 import { del } from "@vercel/blob";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { getRecipe, insertRecipe, removeRecipe, updateRecipe, type NewRecipe } from "@/lib/db";
+import { addShopping, clearShoppingDone, getRecipe, insertRecipe, setShoppingDone, removeRecipe, updateRecipe, type NewRecipe } from "@/lib/db";
 import { readPages } from "@/lib/reader";
 import { createSession, destroySession, isAuthed, passwordMatches } from "@/lib/session";
 import { isLocale } from "@/lib/dictionaries";
@@ -101,4 +101,25 @@ export async function extendRecipe(
     console.error(e);
     return { continued: false, added: 0, error: true };
   }
+}
+
+export async function addToShopping(lang: string, recipeId: number) {
+  if (!(await isAuthed())) throw new Error("Unauthorized");
+  const recipe = await getRecipe(recipeId);
+  if (!recipe) throw new Error("Not found");
+  await addShopping(recipe.ingredients, recipe.title);
+  revalidatePath(`/${lang}/shopping`);
+  redirect(`/${lang}/shopping`);
+}
+
+export async function toggleShopping(lang: string, id: number, done: boolean) {
+  if (!(await isAuthed())) throw new Error("Unauthorized");
+  await setShoppingDone(id, done);
+  revalidatePath(`/${lang}/shopping`);
+}
+
+export async function clearShopping(lang: string) {
+  if (!(await isAuthed())) throw new Error("Unauthorized");
+  await clearShoppingDone();
+  revalidatePath(`/${lang}/shopping`);
 }

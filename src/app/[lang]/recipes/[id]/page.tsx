@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { AlertTriangle, ArrowLeft, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ShoppingCart, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getRecipe } from "@/lib/db";
 import { getDictionary, isLocale } from "@/lib/dictionaries";
 import { isAuthed } from "@/lib/session";
-import { deleteRecipe } from "../../actions";
+import { addToShopping, deleteRecipe } from "../../actions";
 import { ExtendRecipe } from "./extend-recipe";
 
 export default async function RecipePage({ params }: PageProps<"/[lang]/recipes/[id]">) {
@@ -50,6 +50,11 @@ export default async function RecipePage({ params }: PageProps<"/[lang]/recipes/
                 </li>
               ))}
             </ul>
+            <form action={addToShopping.bind(null, lang, recipe.id)} className="mt-4">
+              <Button type="submit" variant="outline">
+                <ShoppingCart /> {t.app.addToList}
+              </Button>
+            </form>
           </section>
         )}
 

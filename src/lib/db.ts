@@ -66,3 +66,36 @@ export async function removeRecipe(id: number): Promise<string[]> {
   const rows = await db()`DELETE FROM recipes WHERE id = ${id} RETURNING image_urls`;
   return (rows[0]?.image_urls as string[] | undefined) ?? [];
 }
+
+export type ShoppingItem = { id: number; text: string; recipe_title: string; done: boolean };
+
+async function ensureShopping() {
+  await db()`CREATE TABLE IF NOT EXISTS shopping_items (
+    id SERIAL PRIMARY KEY,
+    text TEXT NOT NULL,
+    recipe_title TEXT NOT NULL DEFAULT '',
+    done BOOLEAN NOT NULL DEFAULT false,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`;
+}
+
+export async function listShopping(): Promise<ShoppingItem[]> {
+  await ensureShopping();
+  const rows = await db()`SELECT id, text, recipe_title, done FROM shopping_items ORDER BY done, created_at, id`;
+  return rows as ShoppingItem[];
+}
+
+export async function addShopping(items: string[], recipeTitle: string) {
+  await ensureShopping();
+  for (const text of items) {
+    await db()`INSERT INTO shopping_items (text, recipe_title) VALUES (${text}, ${recipeTitle})`;
+  }
+}
+
+export async function setShoppingDone(id: number, done: boolean) {
+  await db()`UPDATE shopping_items SET done = ${done} WHERE id = ${id}`;
+}
+
+export async function clearShoppingDone() {
+  await db()`DELETE FROM shopping_items WHERE done = true`;
+}

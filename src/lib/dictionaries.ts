@@ -33,6 +33,7 @@ type Dictionary = {
     title: string; addTitle: string; addText: string; camera: string; nextPage: string; pick: string; readSave: string; working: string;
     uploadingPage: string; reading: string; done: string; empty: string; delete: string; error: string; upload: string;
     incomplete: string; incompleteHint: string; addPage: string; addedOk: string; addedNew: string;
+    shopping: string; addToList: string; shoppingEmpty: string; clearDone: string; fromRecipe: string;
     back: string; ingredients: string; steps: string; notes: string; original: string;
     categories: Record<string, string>;
   };
@@ -138,6 +139,11 @@ const es: Dictionary = {
     addPage: "Añadir página a esta receta",
     addedOk: "Página añadida a la receta",
     addedNew: "Esa foto no continuaba esta receta; se guardó como receta nueva",
+    shopping: "Lista de la compra",
+    addToList: "Añadir a la lista de la compra",
+    shoppingEmpty: "La lista está vacía. Abre una receta y añade sus ingredientes.",
+    clearDone: "Quitar lo comprado",
+    fromRecipe: "para",
     back: "Volver",
     ingredients: "Ingredientes",
     steps: "Preparación",
@@ -276,6 +282,11 @@ const en: Dictionary = {
     addPage: "Add a page to this recipe",
     addedOk: "Page added to the recipe",
     addedNew: "That photo did not continue this recipe; it was saved as a new recipe",
+    shopping: "Shopping list",
+    addToList: "Add to shopping list",
+    shoppingEmpty: "The list is empty. Open a recipe and add its ingredients.",
+    clearDone: "Remove bought items",
+    fromRecipe: "for",
     back: "Back",
     ingredients: "Ingredients",
     steps: "Method",

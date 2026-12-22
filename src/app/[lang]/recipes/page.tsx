@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ChefHat, LogOut } from "lucide-react";
+import { ChefHat, LogOut, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { categoryKeys } from "@/lib/categories";
 import { listRecipes } from "@/lib/db";
@@ -29,11 +29,18 @@ export default async function RecipesPage({ params }: PageProps<"/[lang]/recipes
             </span>
             {t.footer.rights}
           </Link>
-          <form action={logout.bind(null, lang)}>
-            <Button variant="ghost" size="sm" type="submit">
-              <LogOut /> {t.app.logout}
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="sm" asChild>
+              <Link href={`/${lang}/shopping`}>
+                <ShoppingCart /> {t.app.shopping}
+              </Link>
             </Button>
-          </form>
+            <form action={logout.bind(null, lang)}>
+              <Button variant="ghost" size="sm" type="submit">
+                <LogOut /> {t.app.logout}
+              </Button>
+            </form>
+          </div>
         </div>
       </header>
 
