@@ -9,6 +9,7 @@ export type Recipe = {
   steps: string[];
   notes: string;
   image_urls: string[];
+  incomplete: boolean;
   created_at: string;
 };
 
@@ -27,29 +28,38 @@ async function ensureSchema() {
     steps JSONB NOT NULL DEFAULT '[]',
     notes TEXT NOT NULL DEFAULT '',
     image_urls JSONB NOT NULL DEFAULT '[]',
+    incomplete BOOLEAN NOT NULL DEFAULT false,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`;
+  await db()`ALTER TABLE recipes ADD COLUMN IF NOT EXISTS incomplete BOOLEAN NOT NULL DEFAULT false`;
 }
 
 export async function listRecipes(): Promise<Recipe[]> {
   await ensureSchema();
-  const rows = await db()`SELECT id, title, category, ingredients, steps, notes, image_urls, created_at::text
+  const rows = await db()`SELECT id, title, category, ingredients, steps, notes, image_urls, incomplete, created_at::text
     FROM recipes ORDER BY created_at DESC`;
   return rows as Recipe[];
 }
 
 export async function getRecipe(id: number): Promise<Recipe | null> {
   await ensureSchema();
-  const rows = await db()`SELECT id, title, category, ingredients, steps, notes, image_urls, created_at::text
+  const rows = await db()`SELECT id, title, category, ingredients, steps, notes, image_urls, incomplete, created_at::text
     FROM recipes WHERE id = ${id}`;
   return (rows[0] as Recipe | undefined) ?? null;
 }
 
 export async function insertRecipe(r: NewRecipe) {
   await ensureSchema();
-  await db()`INSERT INTO recipes (title, category, ingredients, steps, notes, image_urls)
+  await db()`INSERT INTO recipes (title, category, ingredients, steps, notes, image_urls, incomplete)
     VALUES (${r.title}, ${r.category}, ${JSON.stringify(r.ingredients)}::jsonb, ${JSON.stringify(r.steps)}::jsonb,
-            ${r.notes}, ${JSON.stringify(r.image_urls)}::jsonb)`;
+            ${r.notes}, ${JSON.stringify(r.image_urls)}::jsonb, ${r.incomplete})`;
+}
+
+export async function updateRecipe(id: number, r: NewRecipe) {
+  await db()`UPDATE recipes SET title = ${r.title}, category = ${r.category},
+    ingredients = ${JSON.stringify(r.ingredients)}::jsonb, steps = ${JSON.stringify(r.steps)}::jsonb,
+    notes = ${r.notes}, image_urls = ${JSON.stringify(r.image_urls)}::jsonb, incomplete = ${r.incomplete}
+    WHERE id = ${id}`;
 }
 
 export async function removeRecipe(id: number): Promise<string[]> {

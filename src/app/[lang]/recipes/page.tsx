@@ -61,7 +61,14 @@ export default async function RecipesPage({ params }: PageProps<"/[lang]/recipes
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={r.image_urls[0]} alt="" className="aspect-[4/3] w-full object-cover" />
                       )}
-                      <p className="p-3 font-serif font-medium">{r.title}</p>
+                      <div className="p-3">
+                        <p className="font-serif font-medium">{r.title}</p>
+                        {r.incomplete && (
+                          <span className="mt-1 inline-block rounded-full bg-accent px-2 py-0.5 text-xs text-primary">
+                            {t.app.incomplete}
+                          </span>
+                        )}
+                      </div>
                     </Link>
                   </li>
                 ))}

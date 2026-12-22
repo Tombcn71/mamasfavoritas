@@ -3,7 +3,7 @@
 import { del } from "@vercel/blob";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { insertRecipe, removeRecipe, type NewRecipe } from "@/lib/db";
+import { getRecipe, insertRecipe, removeRecipe, updateRecipe, type NewRecipe } from "@/lib/db";
 import { readPages } from "@/lib/reader";
 import { createSession, destroySession, isAuthed, passwordMatches } from "@/lib/session";
 import { isLocale } from "@/lib/dictionaries";
@@ -65,4 +65,40 @@ export async function deleteRecipe(lang: string, id: number) {
   if (urls.length) await del(urls);
   revalidatePath(`/${lang}/recipes`);
   redirect(`/${lang}/recipes`);
+}
+
+export async function extendRecipe(
+  lang: string,
+  id: number,
+  urls: string[],
+): Promise<{ continued: boolean; added: number; error?: boolean }> {
+  if (!(await isAuthed())) throw new Error("Unauthorized");
+  if (urls.length === 0 || urls.length > 12 || !urls.every(isOurBlob)) throw new Error("Invalid pages");
+  const current = await getRecipe(id);
+  if (!current) throw new Error("Not found");
+
+  try {
+    const carry: NewRecipe = {
+      title: current.title,
+      category: current.category,
+      ingredients: current.ingredients,
+      steps: current.steps,
+      notes: current.notes,
+      image_urls: current.image_urls,
+      incomplete: current.incomplete,
+    };
+    const { recipes, continuesCarry } = await readPages(urls, carry);
+    let rest = recipes;
+    if (continuesCarry) {
+      await updateRecipe(id, recipes[0]);
+      rest = recipes.slice(1);
+    }
+    for (const r of rest) await insertRecipe(r);
+    revalidatePath(`/${lang}/recipes`);
+    revalidatePath(`/${lang}/recipes/${id}`);
+    return { continued: continuesCarry, added: rest.length };
+  } catch (e) {
+    console.error(e);
+    return { continued: false, added: 0, error: true };
+  }
 }

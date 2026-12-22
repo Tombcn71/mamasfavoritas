@@ -13,6 +13,7 @@ type Extracted = {
   steps: string[];
   notes: string;
   continues_previous: boolean;
+  incomplete: boolean;
   pages: number[];
 };
 
@@ -26,7 +27,7 @@ const schema = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["title", "category", "ingredients", "steps", "notes", "continues_previous", "pages"],
+        required: ["title", "category", "ingredients", "steps", "notes", "continues_previous", "incomplete", "pages"],
         properties: {
           title: { type: "string" },
           category: { type: "string", enum: [...categoryKeys] },
@@ -34,6 +35,7 @@ const schema = {
           steps: { type: "array", items: { type: "string" } },
           notes: { type: "string" },
           continues_previous: { type: "boolean" },
+          incomplete: { type: "boolean" },
           pages: { type: "array", items: { type: "integer" } },
         },
       },
@@ -54,6 +56,7 @@ Rules:
 - Do not invent quantities, ingredients or steps. If something is missing, leave it out. If a word is unreadable, write [ilegible]; if you are unsure, add a short remark to "notes".
 - Recipes written as flowing prose: split into ingredients and numbered-order steps as faithfully as possible.
 - "category" is the single best fit of: entrantes (starters, tapas), ensaladas (salads), sopas (soups, stews, creams), pastas (pasta, lasagna, cannelloni), arroces (rice, paella), carnes (meat, poultry), pescados (fish, seafood), verduras (vegetables, legumes), principal (other main courses), postre (desserts: flan, cakes, puddings), dulces (cookies, sweets), panes (bread, dough, pastry, empanadas), navidad (Christmas and New Year dishes), cumpleanos (birthday recipes, e.g. birthday cakes), fiestas (other parties and celebrations), desayunos (breakfast, snacks), bebidas (drinks), salsas (sauces, dressings), conservas (preserves, jams, pickles), otros. Use the occasion mentioned by the writer (Navidad, cumpleaños) when she names one, otherwise the type of dish.
+- "incomplete" is true when the recipe looks cut off and probably continues on a page you do not have: ingredients without any method, a method that stops mid-sentence, a title with nothing under it, or a note such as "sigue", "continúa", "ver vuelta". Otherwise false.
 - "pages" lists the page numbers (as numbered in this request) that the recipe appears on.
 - If a recipe from the PREVIOUS batch is provided and the first pages continue it, output the complete merged recipe first, with continues_previous = true. Otherwise do not repeat it and set continues_previous = false for all.`;
 
@@ -109,6 +112,7 @@ export async function readPages(
       ingredients: r.ingredients,
       steps: r.steps,
       notes: r.notes,
+      incomplete: r.incomplete,
       image_urls: [...new Set(r.continues_previous && carry ? [...carry.image_urls, ...pageUrls] : pageUrls)],
     };
   });

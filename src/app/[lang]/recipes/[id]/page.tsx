@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getRecipe } from "@/lib/db";
 import { getDictionary, isLocale } from "@/lib/dictionaries";
 import { isAuthed } from "@/lib/session";
 import { deleteRecipe } from "../../actions";
+import { ExtendRecipe } from "./extend-recipe";
 
 export default async function RecipePage({ params }: PageProps<"/[lang]/recipes/[id]">) {
   const { lang, id } = await params;
@@ -27,6 +28,16 @@ export default async function RecipePage({ params }: PageProps<"/[lang]/recipes/
       <article className="mt-6">
         <Badge variant="secondary">{t.app.categories[recipe.category]}</Badge>
         <h1 className="mt-3 font-serif text-4xl font-semibold text-balance">{recipe.title}</h1>
+
+        {recipe.incomplete && (
+          <div className="mt-6 flex items-start gap-3 rounded-2xl border border-primary/40 bg-accent p-5">
+            <AlertTriangle className="mt-0.5 size-5 shrink-0 text-primary" />
+            <div>
+              <p className="font-medium">{t.app.incomplete}</p>
+              <p className="mt-1 text-muted-foreground">{t.app.incompleteHint}</p>
+            </div>
+          </div>
+        )}
 
         {recipe.ingredients.length > 0 && (
           <section className="mt-8">
@@ -80,6 +91,10 @@ export default async function RecipePage({ params }: PageProps<"/[lang]/recipes/
             </ul>
           </section>
         )}
+
+        <section className="mt-10">
+          <ExtendRecipe lang={lang} id={recipe.id} t={t} />
+        </section>
 
         <form action={deleteRecipe.bind(null, lang, recipe.id)} className="mt-12">
           <Button variant="ghost" size="sm" type="submit">

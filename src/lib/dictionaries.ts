@@ -32,6 +32,7 @@ type Dictionary = {
     loginTitle: string; loginText: string; password: string; enter: string; wrong: string; logout: string;
     title: string; addTitle: string; addText: string; camera: string; nextPage: string; pick: string; readSave: string; working: string;
     uploadingPage: string; reading: string; done: string; empty: string; delete: string; error: string; upload: string;
+    incomplete: string; incompleteHint: string; addPage: string; addedOk: string; addedNew: string;
     back: string; ingredients: string; steps: string; notes: string; original: string;
     categories: Record<string, string>;
   };
@@ -132,6 +133,11 @@ const es: Dictionary = {
     delete: "Borrar",
     error: "No se pudo completar. Inténtalo de nuevo.",
     upload: "Sube una receta",
+    incomplete: "Falta una página",
+    incompleteHint: "Esta receta parece seguir en otra página. Haz una foto de la página siguiente.",
+    addPage: "Añadir página a esta receta",
+    addedOk: "Página añadida a la receta",
+    addedNew: "Esa foto no continuaba esta receta; se guardó como receta nueva",
     back: "Volver",
     ingredients: "Ingredientes",
     steps: "Preparación",
@@ -265,6 +271,11 @@ const en: Dictionary = {
     delete: "Delete",
     error: "Could not finish. Please try again.",
     upload: "Upload a recipe",
+    incomplete: "Missing a page",
+    incompleteHint: "This recipe seems to continue on another page. Take a photo of the next page.",
+    addPage: "Add a page to this recipe",
+    addedOk: "Page added to the recipe",
+    addedNew: "That photo did not continue this recipe; it was saved as a new recipe",
     back: "Back",
     ingredients: "Ingredients",
     steps: "Method",

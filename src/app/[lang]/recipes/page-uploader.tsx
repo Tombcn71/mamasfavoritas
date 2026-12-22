@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { upload } from "@vercel/blob/client";
+import { uploadPage } from "@/lib/upload-client";
 import { Camera, ImagePlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { T } from "@/components/landing/types";
@@ -12,22 +12,6 @@ import { readBatch } from "../actions";
 const BATCH = 8;
 
 type Page = { id: string; file: File; preview: string };
-
-async function shrink(file: File): Promise<File> {
-  try {
-    const bmp = await createImageBitmap(file);
-    const scale = Math.min(1, 2200 / Math.max(bmp.width, bmp.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bmp.width * scale);
-    canvas.height = Math.round(bmp.height * scale);
-    canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.85));
-    if (!blob) return file;
-    return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
-  } catch {
-    return file;
-  }
-}
 
 export function PageUploader({ lang, t }: { lang: string; t: T }) {
   const router = useRouter();
@@ -59,12 +43,7 @@ export function PageUploader({ lang, t }: { lang: string; t: T }) {
       const urls: string[] = [];
       for (let i = 0; i < pages.length; i++) {
         setStatus(`${t.app.uploadingPage} ${i + 1} / ${pages.length}`);
-        const small = await shrink(pages[i].file);
-        const blob = await upload(`pages/${small.name}`, small, {
-          access: "public",
-          handleUploadUrl: "/api/upload",
-        });
-        urls.push(blob.url);
+        urls.push(await uploadPage(pages[i].file));
       }
 
       let carry: NewRecipe | null = null;
